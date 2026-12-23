@@ -3164,7 +3164,7 @@ bash stop_all.sh                  # 停止；不要用 kill -9</code></pre>
 <li>卡剛開機時先等約一分鐘再啟動，讓卡上的服務就緒。</li>
 <li>預設（eMMC）第一次啟動會把約 5 GB 權重複製到卡上，要好幾分鐘；展示前先跑一次，之後就只檢查不再複製。</li>
 <li>會議助手：錄音不到 60 秒時只轉文字、不做摘要；展示請準備 1 分鐘以上的錄音。</li>
-<li>相簿管家：每次 <code>start_all.sh</code> 都會把相簿重設成 SDK 內附的照片，展示時上傳的照片不會保留（驗證時是 130 張；SDK 目前內附 125 張，下面範例輸出沿用驗證時的 130，待確認）。</li>
+<li>相簿管家：每次 <code>start_all.sh</code> 都會把相簿重設成 SDK 內附的照片，展示時上傳的照片不會保留（SDK 目前版控的照片牆 baseline 是 <b>125 張</b>；本手冊舊環境的 130 張是不同版本的歷史驗證數）。</li>
 <li><code>stop_all.sh</code> 會依序釋放相機與卡上的模型。之後要跑別的程式（例如獨立範例），先照 <a href="#safety">使用須知</a> 第 2 節做法 A 讓卡重開（重跑 demo 本身不需要，<code>start_all.sh</code> 每次會重啟卡上的服務）：網頁服務反覆載入、釋放模型後，卡上的推論資源沒有全部收回，下一個程式會在註冊模型時失敗（<code>batch_register failed</code>）。</li>
 </ul>
 
@@ -3194,8 +3194,8 @@ bash stop_all.sh                  # 停止；不要用 kill -9</code></pre>
 <tr><td rowspan="5">左側欄</td><td>演示場景</td><td>五個應用：<a href="#meeting">會議助手</a>、<a href="#photowall">相簿管家</a>、<a href="#visiontalk">影片分析</a>、<a href="#cvapps">視覺應用</a>、<a href="#ptz">雲台追蹤</a>。左上角的箭頭可以收起側欄</td></tr>
 <tr><td>系統資訊</td><td>執行模式、圖庫照片數、推理位置（本地 NPU）。點照片數會開「本地圖庫」視窗：依資料夾篩選、瀏覽相簿裡的所有照片，按 ✕ 或點視窗外關閉</td></tr>
 <tr><td>繁中／簡中／EN</td><td>切換介面語言，選擇記在瀏覽器裡。會議助手的整理結果、相簿新照片的描述跟著介面語言；已經寫好的描述不會改</td></tr>
-<tr><td>重建圖庫索引</td><td>把相簿裡向量過期或缺少的照片重新用 CLIP 編碼。平常會全部略過（130 張約 2 秒，結果「更新 0 · 跳過 130 · 失敗 0」）；換過 CLIP 模型或手動放照片進相簿資料夾後再按</td></tr>
-<tr><td>重置圖片庫</td><td>把相簿還原成 SDK 內附的照片（驗證時 130 張）：先跳確認視窗，再<b>永久刪除</b>之後加入的照片（例如「移出 2 張 · 還原 130 條索引」）。每次 <code>start_all.sh</code> 也會做一次</td></tr>
+<tr><td>重建圖庫索引</td><td>把相簿裡向量過期或缺少的照片重新用 CLIP 編碼。平常會全部略過（以目前 baseline 為準；預期「更新 0 · 跳過 125 · 失敗 0」；執行時間依主機實測，不沿用舊版 2 秒）；換過 CLIP 模型或手動放照片進相簿資料夾後再按</td></tr>
+<tr><td>重置圖片庫</td><td>把相簿還原成 SDK 內附的照片（SDK 目前 baseline 125 張；本手冊舊版驗證為 130 張）：先跳確認視窗，再<b>永久刪除</b>之後加入的照片（例如「移出 2 張 · 還原 SDK 目前 baseline 的 125 條索引」）。每次 <code>start_all.sh</code> 也會做一次</td></tr>
 </table></div>
 <ul>
 <li>一次只跑一個應用。影片分析、視覺應用、雲台追蹤在執行時，其他應用的操作會提示「「影片分析」正在執行，請先停止它」；在視覺應用與雲台追蹤頁，切到別的應用會自動停止目前這個。</li>
@@ -3311,7 +3311,7 @@ summarised 1 window(s) in 27.2 s
 <li>CLIP 只認英文：常見中文詞直接查內建詞表（約 0.3 秒）；詞表沒有的句子先由 Gemma-4 改寫成英文再搜（約 1.8 秒，驗證機單次實測；SDK 的紀錄是 2–6 秒，待確認；結果訊息會列出改寫後的句子）。</li>
 <li>搜尋比對照片的描述與物件清單，描述裡沒寫到的東西搜不到。和相簿內容無關的查詢也會列出幾張相似度 10–20% 的照片；相似度在 20% 以下的結果和查詢無關。</li>
 <li>搜尋空字串會提示「請輸入搜尋關鍵詞」。</li>
-<li>照片牆會在每次啟動或按「重置圖片庫」時還原成內附的照片（驗證時 130 張），上傳的照片會被刪除；要保留請先從 <code>demo/images/</code> 複製出來。</li>
+<li>照片牆會在每次啟動或按「重置圖片庫」時還原成內附的照片（目前 SDK baseline 125 張；本手冊舊版驗證曾用 130 張），上傳的照片會被刪除；要保留請先從 <code>demo/images/</code> 複製出來。</li>
 </ul>
 <p style="font-size:13px;color:var(--muted)">照片：NASA（公有領域）；White House Photographic Office（公有領域）；Arpingstone / Wikimedia Commons（公有領域）；布拉格瓦茨拉夫廣場街景：Dietmar Rabich / Wikimedia Commons，CC BY-SA 4.0。</p>
 
@@ -4045,7 +4045,7 @@ python3 tools/ipcam_provision.py &lt;相機 IP&gt; --status    # 只讀檢查，
 <tr><th>情境</th><th class="num">結果</th><th>說明</th></tr>
 <tr><td><code>pipeline_detection</code>，YOLO，4 contexts</td><td class="num">73.3 FPS</td><td>100 frames，120 個物件</td></tr>
 <tr><td><code>object_detection</code>，MP4，不輸出</td><td class="num">74.0 FPS</td><td>瓶頸：主機 CPU 14.7 ms／frame（本手冊驗證主機；SDK README 在另一台 arm64 主機量到約 75 FPS，主機不同瓶頸不同，待確認）</td></tr>
-<tr><td><code>object_detection</code>，MP4，輸出影片</td><td class="num">35.2 FPS</td><td>瓶頸：主機編碼 27.8 ms／frame（本手冊驗證主機；SDK README 在另一台 arm64 主機量到約 75 FPS、編碼 13.1 ms，編碼瓶頸取決於主機，待確認）</td></tr>
+<tr><td><code>object_detection</code>，MP4，輸出影片</td><td class="num">35.2 FPS</td><td>瓶頸：主機編碼 27.8 ms／frame（本手冊驗證主機；目前 SDK README 的另一測試例為 75.5 FPS，編碼 13.1 ms/frame；不同主機／測試條件，不能替代本手冊實測 35.2 FPS／27.8 ms。）</td></tr>
 <tr><td><code>ocr_image</code>，一張發票</td><td class="num">180 ms</td><td>偵測 34.5 ms＋9 塊辨識 145.7 ms</td></tr>
 </table></div>
 
@@ -4057,7 +4057,7 @@ python3 tools/ipcam_provision.py &lt;相機 IP&gt; --status    # 只讀檢查，
 <tr><td>Gemma-4 E4B（文字）</td><td class="num">35 s（第一次 554 s）</td><td class="num">1.65–1.66 s</td><td class="num">5.6–6.1 tok/s</td></tr>
 <tr><td>Gemma-4 E4B（影像＋文字，1920×1080）</td><td class="num">35.3 s</td><td class="num">3.64–3.66 s</td><td class="num">—</td></tr>
 </table></div>
-<p style="font-size:13px;color:var(--muted)">本表的 tok/s 與 E4B 第一次載入 554 s 是驗證機實測；SDK 文件另有不同的量測（E2B 約 11.4–12.0 tok/s、E4B 冷載 338 s），來源差異待確認。</p>
+<p style="font-size:13px;color:var(--muted)">本表的 tok/s 與 E4B 第一次載入 554 s 是驗證機實測；SDK 的另一組 x86_64／較早韌體實測中，E4B VLM text load 338.0 s（cold）／36 s（warm）；本機 554 s 是不同 host/cache/韌體條件，不可直接比較；此 SDK README 未提供可替代本機 E2B 文字 tok/s 的同條件值。</p>
 <h3>語音辨識</h3>
 <div class="tbl"><table>
 <tr><th>模型</th><th class="num">每段推論</th><th class="num">RTF</th></tr>
